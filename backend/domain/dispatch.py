@@ -25,12 +25,10 @@ def seal(conn, code, body, actor):
     edition = working_edition(conn, code, body.edition)
     if edition["filed_by"] == actor:
         raise DomainError(409, "Edition drafter and dispatch attestor must be separate")
+    # The selected plan is an immutable whole-library snapshot: later backfills
+    # may create newer plans, but an existing plan is still sealed exactly as it
+    # was produced, against its own required chapters.
     selected = plan(conn, code, body.edition, body.plan_id)
-    current_plan = conn.execute(
-        "SELECT max(id) AS id FROM chapter_plans WHERE notice_code=%s AND edition=%s", (code, body.edition),
-    ).fetchone()
-    if current_plan["id"] != selected["id"]:
-        raise DomainError(409, "A newer chapter plan exists for this edition")
     impressions = conn.execute(
         "SELECT chapter,serial,slip_ref,impressed_by FROM stamp_impressions WHERE notice_code=%s AND edition=%s ORDER BY chapter",
         (code, body.edition),

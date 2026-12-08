@@ -14,8 +14,10 @@ PRECEDENTS = [
 def seed(conn):
     with conn.cursor() as cursor:
         cursor.executemany(
-            "INSERT INTO approval_precedents (code,topics,chapters) VALUES (%s,%s,%s) ON CONFLICT DO NOTHING",
-            [(f"SW-{index:02}", topics, chapters) for index, (topics, chapters) in enumerate(PRECEDENTS, 1)],
+            "INSERT INTO approval_precedents (code,identity,topics,chapters) "
+            "VALUES (%s,%s,%s,%s) ON CONFLICT DO NOTHING",
+            [(f"SW-{index:02}", f"SW-{index:02}", topics, chapters)
+             for index, (topics, chapters) in enumerate(PRECEDENTS, 1)],
         )
         cursor.executemany(
             "INSERT INTO stamp_dies (serial,chapter,custodian) VALUES (%s,%s,%s) ON CONFLICT DO NOTHING",
